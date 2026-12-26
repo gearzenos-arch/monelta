@@ -436,35 +436,40 @@
             </div>
           </div>
 
-          <div class="px-5 py-2.5 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
-            <span class="text-[var(--muted-foreground)] font-sans">Total Bulan</span>
-            <div class="flex flex-wrap items-center gap-3">
-              <span id="petty-month-inc" class="font-semibold text-[var(--success)]">+Rp 0</span>
-              <span id="petty-month-exp" class="font-semibold text-[var(--error)]">-Rp 0</span>
-              <span id="petty-month-net" class="font-bold text-[var(--foreground)]">Rp 0</span>
+          <!-- Revamped Summary Card (Design 1: Card + Slim Progress Bar) -->
+          <div class="p-4 sm:p-5 border-b border-[var(--card-border)]">
+            <div class="rounded-2xl border border-[var(--card-border)] bg-[var(--surface-subtle)]/40 p-4 sm:p-5">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p id="petty-summary-label" class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Sisa Budget Bulanan</p>
+                  <p id="petty-summary-hero" class="mt-1 text-2xl sm:text-3xl font-bold tracking-tight font-mono tabular-nums text-[var(--foreground)]">Rp 0</p>
+                  <p id="petty-summary-sub" class="mt-1 text-xs text-[var(--muted-foreground)]">Terpakai Rp 0 dari Rp 0</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums">
+                  <span id="petty-month-inc" class="px-2.5 py-1 rounded-full bg-[var(--success)]/10 text-[var(--success)] font-semibold">+Rp 0</span>
+                  <span id="petty-month-exp" class="px-2.5 py-1 rounded-full bg-[var(--error)]/10 text-[var(--error)] font-semibold">-Rp 0</span>
+                  <span id="petty-month-net" class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] font-semibold">Rp 0</span>
+                </div>
+              </div>
+              <div id="petty-budget-strip" class="mt-4">
+                <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)] mb-1.5">
+                  <span id="petty-budget-total-label" class="font-mono tabular-nums">0%</span>
+                  <span id="petty-budget-rem-label" class="font-medium">Reset tgl 1</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-[var(--border)]/70 overflow-hidden">
+                  <div id="petty-summary-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, #1d63ed, #10b981);"></div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div id="petty-budget-strip" class="px-5 py-2 border-b border-[var(--card-border)] bg-[var(--surface-subtle)]/40 flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
-            <span class="text-[var(--muted-foreground)] font-sans">Budget Bulanan (Reset tgl 1)</span>
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="petty-budget-total-label" class="text-[var(--muted-foreground)]">Rp 0</span>
-              <span class="text-[var(--muted-foreground)]">&bull;</span>
-              <span id="petty-budget-rem-label" class="font-semibold text-[var(--muted-foreground)]">Sisa: -</span>
-            </div>
-          </div>
+          <!-- Hidden legacy label hooks kept for compatibility -->
+          <span id="petty-col-selected" class="hidden"></span>
+          <span id="petty-col-third" class="hidden"></span>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-[13px]">
-              <thead>
-                <tr class="border-b border-[var(--border)] bg-[var(--surface-subtle)]/60 text-[11px] uppercase tracking-wider text-[var(--muted-foreground)]">
-                  <th class="py-3 px-5 font-semibold">Kategori (Tap u/ Riwayat)</th>
-                  <th id="petty-col-selected" class="py-3 px-5 font-semibold text-right">Bulan Ini</th>
-                  <th id="petty-col-third" class="py-3 px-5 font-semibold text-right whitespace-nowrap">Sisa Budget</th>
-                </tr>
-              </thead>
-              <tbody id="petty-summary-tbody" class="divide-y divide-[var(--card-border)]"></tbody>
-            </table>
+          <!-- Modern 2-Column Category Cards Grid -->
+          <div class="p-4 sm:p-5">
+            <div id="petty-summary-tbody" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
           </div>
         </div>
       </div>
@@ -1699,8 +1704,10 @@
 
         pettyMonthIncEl.textContent = `+${fmtShortIDR(monthIncTotal)}`;
         pettyMonthExpEl.textContent = `-${fmtShortIDR(monthExpTotal)}`;
-        pettyMonthNetEl.textContent = `${monthNet > 0 ? '+' : ''}${fmtShortIDR(monthNet)}`;
-        pettyMonthNetEl.className = monthNet >= 0 ? 'font-bold text-[var(--success)]' : 'font-bold text-[var(--error)]';
+        pettyMonthNetEl.textContent = `Net ${monthNet > 0 ? '+' : ''}${fmtShortIDR(monthNet)}`;
+        pettyMonthNetEl.className = monthNet >= 0
+          ? 'px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--success)] font-semibold'
+          : 'px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--error)] font-semibold';
 
         const isExp = pettyMode === 'expense';
         const baseCats = isExp ? EXPENSE_CATS : INCOME_CATS;
@@ -1716,6 +1723,11 @@
         const pastMonths = allMonths.filter((ym) => ym !== selectedYM);
         const catList = [...catSet];
 
+        const summaryLabelEl = document.getElementById('petty-summary-label');
+        const summaryHeroEl = document.getElementById('petty-summary-hero');
+        const summarySubEl = document.getElementById('petty-summary-sub');
+        const summaryBarEl = document.getElementById('petty-summary-bar');
+
         if (isExp) {
           pettyColThirdEl.textContent = 'Sisa Budget';
           pettyBudgetStrip.classList.remove('hidden');
@@ -1724,84 +1736,149 @@
             return (Number(state.budgets[cat]) || 0) > 0 ? s + sumFor(cat, selectedYM) : s;
           }, 0);
           const totalBudgetRem = totalBudget - totalBudgetUsed;
-          pettyBudgetTotalLabel.textContent = `Rp ${formatNumberID(totalBudget, false)}`;
-          if (totalBudget > 0) {
-            pettyBudgetRemLabel.textContent = `Sisa: ${fmtIDR(totalBudgetRem)}`;
-            pettyBudgetRemLabel.className = totalBudgetRem > 0
-              ? 'font-semibold text-[var(--success)]'
-              : (totalBudgetRem < 0 ? 'font-semibold text-[var(--error)]' : 'font-semibold text-[var(--muted-foreground)]');
-          } else {
-            pettyBudgetRemLabel.textContent = 'Belum diatur';
-            pettyBudgetRemLabel.className = 'font-semibold text-[var(--muted-foreground)]';
+          const pct = totalBudget > 0 ? Math.min(100, Math.round((totalBudgetUsed / totalBudget) * 100)) : 0;
+
+          if (summaryLabelEl) summaryLabelEl.textContent = 'Sisa Budget Bulanan';
+          if (summaryHeroEl) {
+            summaryHeroEl.textContent = totalBudget > 0 ? fmtIDR(totalBudgetRem) : fmtIDR(monthExpTotal);
+            summaryHeroEl.className = totalBudget > 0
+              ? `mt-1 text-2xl sm:text-3xl font-bold tracking-tight font-mono tabular-nums ${totalBudgetRem < 0 ? 'text-[var(--error)]' : 'text-[var(--foreground)]'}`
+              : 'mt-1 text-2xl sm:text-3xl font-bold tracking-tight font-mono tabular-nums text-[var(--foreground)]';
+          }
+          if (summarySubEl) {
+            summarySubEl.textContent = totalBudget > 0
+              ? `Terpakai ${fmtIDR(totalBudgetUsed)} dari ${fmtIDR(totalBudget)}`
+              : 'Belum ada budget bulanan yang diatur';
+          }
+          pettyBudgetTotalLabel.textContent = totalBudget > 0 ? `${Math.round((totalBudgetUsed / totalBudget) * 100)}% terpakai` : '0% terpakai';
+          pettyBudgetRemLabel.textContent = totalBudget > 0 ? 'Reset tiap tanggal 1' : 'Atur di tab Budget';
+          pettyBudgetRemLabel.className = 'font-medium text-[var(--muted-foreground)]';
+          if (summaryBarEl) {
+            summaryBarEl.style.width = `${pct}%`;
+            summaryBarEl.style.background = totalBudgetRem < 0
+              ? '#ef4444'
+              : (pct >= 80 ? '#f59e0b' : 'linear-gradient(90deg, #1d63ed, #10b981)');
           }
         } else {
           pettyColThirdEl.textContent = 'Bulan Lalu';
-          pettyBudgetStrip.classList.add('hidden');
+          pettyBudgetStrip.classList.remove('hidden');
+          const prevIncTotal = state.incomes
+            .filter((i) => i.date && i.date.startsWith(prevYM))
+            .reduce((s, i) => s + (Number(i.amount) || 0), 0);
+          const ratio = monthIncTotal > 0 ? Math.min(100, Math.round((monthIncTotal / Math.max(monthIncTotal, monthExpTotal, 1)) * 100)) : 0;
+
+          if (summaryLabelEl) summaryLabelEl.textContent = 'Total Pendapatan Bulan Ini';
+          if (summaryHeroEl) {
+            summaryHeroEl.textContent = `+${fmtIDR(monthIncTotal)}`;
+            summaryHeroEl.className = 'mt-1 text-2xl sm:text-3xl font-bold tracking-tight font-mono tabular-nums text-[var(--success)]';
+          }
+          if (summarySubEl) {
+            summarySubEl.textContent = `Bulan lalu ${fmtIDR(prevIncTotal)} • Pengeluaran bulan ini ${fmtIDR(monthExpTotal)}`;
+          }
+          pettyBudgetTotalLabel.textContent = monthExpTotal > 0
+            ? `Pemasukan vs Pengeluaran`
+            : `${formatMonthLabel(selectedYM)}`;
+          pettyBudgetRemLabel.textContent = monthIncTotal >= prevIncTotal ? '▲ Meningkat dari bulan lalu' : '▼ Lebih rendah dari bulan lalu';
+          pettyBudgetRemLabel.className = monthIncTotal >= prevIncTotal
+            ? 'font-medium text-[var(--success)]'
+            : 'font-medium text-[var(--muted-foreground)]';
+          if (summaryBarEl) {
+            summaryBarEl.style.width = `${monthIncTotal > 0 ? ratio : 0}%`;
+            summaryBarEl.style.background = 'linear-gradient(90deg, #10b981, #34d399)';
+          }
         }
+
+        const maxIncCat = !isExp
+          ? Math.max(1, ...catList.map((c) => sumFor(c, selectedYM)))
+          : 1;
 
         pettySummaryTbody.innerHTML = catList.map((cat) => {
           const curVal = sumFor(cat, selectedYM);
           const prevVal = sumFor(cat, prevYM);
           const isExpanded = expandedPettyCat === cat;
-          const valCls = curVal === 0
-            ? 'text-[var(--muted-foreground)]'
-            : (isExp ? 'text-[var(--error)]' : 'text-[var(--success)]');
 
-          let thirdCellHtml = '';
-          let budgetDetailHtml = '';
+          let metaLeft = '';
+          let pillHtml = '';
+          let barHtml = '';
+
           if (isExp) {
             const limit = Math.max(0, Number(state.budgets[cat]) || 0);
             if (limit > 0) {
               const rem = limit - curVal;
-              const remCls = rem > 0
-                ? 'text-[var(--success)]'
-                : (rem < 0 ? 'text-[var(--error)]' : 'text-[var(--muted-foreground)]');
-              thirdCellHtml = `<td class="py-3 px-5 font-mono tabular-nums text-right font-semibold whitespace-nowrap ${remCls}">${fmtIDR(rem)}</td>`;
-              budgetDetailHtml = `<div class="mb-2 pb-1.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums"><span class="text-[var(--muted-foreground)]">Budget: ${fmtIDR(limit)}</span><span class="${remCls}">Sisa: ${fmtIDR(rem)}</span></div>`;
+              const pct = Math.min(100, Math.round((curVal / limit) * 100));
+              const isOver = rem < 0;
+              const isWarn = !isOver && pct >= 80;
+              const barColor = isOver ? '#ef4444' : (isWarn ? '#f59e0b' : '#1d63ed');
+              const pillCls = isOver
+                ? 'bg-[var(--error)]/10 text-[var(--error)]'
+                : (isWarn ? 'bg-amber-500/10 text-amber-600' : 'bg-[var(--success)]/10 text-[var(--success)]');
+
+              metaLeft = `<span class="font-semibold text-[var(--foreground)]">${fmtIDR(curVal)}</span> <span class="text-[var(--muted-foreground)]">/ ${fmtShortIDR(limit)}</span>`;
+              pillHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold font-mono tabular-nums whitespace-nowrap ${pillCls}">${isOver ? 'Over ' + fmtShortIDR(Math.abs(rem)) : 'Sisa ' + fmtShortIDR(rem)}</span>`;
+              barHtml = `
+                <div class="mt-3 w-full h-1.5 rounded-full bg-[var(--border)]/70 overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%;background:${barColor};"></div>
+                </div>
+              `;
             } else {
-              thirdCellHtml = `<td class="py-3 px-5 font-mono tabular-nums text-right text-[var(--muted-foreground)] whitespace-nowrap">&mdash;</td>`;
+              const valCls = curVal > 0 ? 'font-semibold text-[var(--error)]' : 'text-[var(--muted-foreground)]';
+              metaLeft = `<span class="${valCls}">${fmtIDR(curVal)}</span>`;
+              pillHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-subtle)] text-[var(--muted-foreground)] whitespace-nowrap">Tanpa budget</span>`;
             }
           } else {
-            thirdCellHtml = `<td class="py-3 px-5 font-mono tabular-nums text-right text-[var(--muted-foreground)] whitespace-nowrap">${fmtShortIDR(prevVal)}</td>`;
+            const diff = curVal - prevVal;
+            const pct = curVal > 0 ? Math.max(4, Math.min(100, Math.round((curVal / maxIncCat) * 100))) : 0;
+            const valCls = curVal > 0 ? 'font-semibold text-[var(--success)]' : 'text-[var(--muted-foreground)]';
+            const pillCls = diff > 0
+              ? 'bg-[var(--success)]/10 text-[var(--success)]'
+              : (diff < 0 ? 'bg-[var(--error)]/10 text-[var(--error)]' : 'bg-[var(--surface-subtle)] text-[var(--muted-foreground)]');
+
+            metaLeft = `<span class="${valCls}">${curVal > 0 ? '+' : ''}${fmtIDR(curVal)}</span>`;
+            pillHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold font-mono tabular-nums whitespace-nowrap ${pillCls}">Lalu ${fmtShortIDR(prevVal)}</span>`;
+            barHtml = `
+              <div class="mt-3 w-full h-1.5 rounded-full bg-[var(--border)]/70 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%;background:#10b981;"></div>
+              </div>
+            `;
           }
 
-          let historyRowHtml = '';
+          let historyHtml = '';
           if (isExpanded) {
             const itemsHtml = pastMonths
               .map((ym) => {
                 const v = sumFor(cat, ym);
-                return `<div class="flex justify-between py-0.5 text-xs"><span class="text-[var(--muted-foreground)]">${formatMonthLabel(ym)}</span><span class="font-mono tabular-nums text-[var(--foreground)]">${fmtIDR(v)}</span></div>`;
+                return `<div class="flex justify-between items-center py-1 text-xs"><span class="text-[var(--muted-foreground)]">${formatMonthLabel(ym)}</span><span class="font-mono tabular-nums text-[var(--foreground)]">${fmtIDR(v)}</span></div>`;
               })
               .join('');
-            historyRowHtml = `
-              <tr class="bg-[var(--surface-subtle)]/50">
-                <td colspan="3" class="px-5 py-3">
-                  ${budgetDetailHtml}
-                  <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">Riwayat Bulanan &mdash; ${escapeHtml(cat)}</div>
-                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1">
-                    ${itemsHtml || '<span class="text-xs text-[var(--muted-foreground)]">Belum ada riwayat bulan lain.</span>'}
-                  </div>
-                </td>
-              </tr>
+            historyHtml = `
+              <div class="mt-3 pt-3 border-t border-[var(--card-border)]">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mb-1.5">Riwayat Bulanan</div>
+                <div class="space-y-0.5">
+                  ${itemsHtml || '<span class="text-xs text-[var(--muted-foreground)]">Belum ada riwayat bulan lain.</span>'}
+                </div>
+              </div>
             `;
           }
 
           return `
-            <tr class="hover:bg-[var(--surface-hover)] transition cursor-pointer" data-petty-cat="${escapeHtml(cat)}">
-              <td class="py-3 px-5 font-medium text-[var(--foreground)]">
-                <span>${escapeHtml(cat)}</span>
-                <span class="ml-1.5 text-[11px] text-[var(--muted-foreground)]">${isExpanded ? '&#9662;' : '&#9656;'}</span>
-              </td>
-              <td class="py-3 px-5 font-mono tabular-nums text-right font-semibold whitespace-nowrap ${valCls}">${fmtIDR(curVal)}</td>
-              ${thirdCellHtml}
-            </tr>
-            ${historyRowHtml}
+            <div class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--border)] hover:shadow-sm transition p-4 cursor-pointer" data-petty-cat="${escapeHtml(cat)}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-semibold text-[var(--foreground)] truncate">${escapeHtml(cat)}</span>
+                <span class="text-[var(--muted-foreground)] text-sm leading-none transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}">&rsaquo;</span>
+              </div>
+              <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
+                <div>${metaLeft}</div>
+                ${pillHtml}
+              </div>
+              ${barHtml}
+              ${historyHtml}
+            </div>
           `;
         }).join('');
 
-        pettySummaryTbody.querySelectorAll('[data-petty-cat]').forEach((row) => {
-          row.addEventListener('click', () => {
-            const cat = row.getAttribute('data-petty-cat');
+        pettySummaryTbody.querySelectorAll('[data-petty-cat]').forEach((card) => {
+          card.addEventListener('click', () => {
+            const cat = card.getAttribute('data-petty-cat');
             expandedPettyCat = expandedPettyCat === cat ? null : cat;
             renderPettyCashMonthly(Math.max(1, Number(state.rate) || 16200), getTodayISO());
           });
