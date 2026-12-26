@@ -142,51 +142,46 @@
 
   <!-- Sticky Modern Header -->
   <header class="m-topbar sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-      <!-- Brand: MONELTA + Growth Bars Logo -->
-      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
-        <div class="w-9 h-9 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand: MONELTA + Sync Dot -->
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <rect x="14" y="46" width="16" height="36" rx="8" fill="var(--logo-bar)" transform="rotate(16 22 64)" />
             <rect x="40" y="34" width="16" height="48" rx="8" fill="var(--logo-bar)" transform="rotate(14 48 58)" />
             <rect x="66" y="18" width="16" height="64" rx="8" fill="var(--primary)" />
           </svg>
         </div>
-        <h1 class="text-[26px] font-extrabold tracking-[0.04em] uppercase leading-none text-[var(--foreground)]">
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-[0.03em] uppercase leading-none text-[var(--foreground)]">
           MONELTA
         </h1>
-        <span class="hidden sm:inline-block w-px h-[22px] bg-[var(--border)]"></span>
-        <p class="text-xs font-medium text-[var(--muted-foreground)] whitespace-nowrap">
-          Petty Cash &amp; Investment · IDR &amp; USD
-        </p>
-      </div>
-
-      <!-- Right Controls: Cloud Sync + FX Pill + Theme Toggle -->
-      <div class="flex flex-wrap items-center gap-2">
         <button
           id="btn-cloud-sync"
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] hover:border-[var(--primary)] hover:text-[var(--foreground)] transition cursor-pointer"
+          class="inline-flex items-center gap-1.5 rounded-full bg-transparent px-1 py-1 text-[11px] font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer shrink-0"
           title="Status sinkronisasi Google Sheets (klik untuk tarik data terbaru / coba lagi)"
         >
           <span id="cloud-dot" class="inline-block w-2 h-2 rounded-full bg-[var(--muted-foreground)] shrink-0"></span>
-          <span id="cloud-status-text">Memuat...</span>
+          <span id="cloud-status-text" class="hidden sm:inline">Memuat...</span>
         </button>
+      </div>
 
-        <div class="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--border)] pl-3 pr-1.5 py-1">
-          <span class="text-xs text-[var(--muted-foreground)] font-medium whitespace-nowrap">1 USD = Rp</span>
+      <!-- Right Controls: Compact FX Pill + Theme Toggle -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="inline-flex items-center gap-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--border)] pl-2.5 pr-1 py-1">
+          <span class="text-[11px] text-[var(--muted-foreground)] font-medium">USD</span>
           <input
             id="rate-input"
             type="text"
             inputmode="numeric"
             autocomplete="off"
             aria-label="Kurs USD ke IDR"
-            class="w-[70px] bg-transparent text-xs font-mono font-semibold text-right text-[var(--foreground)] focus:outline-none"
+            class="w-[54px] sm:w-[66px] bg-transparent text-[11.5px] font-mono font-semibold text-right text-[var(--foreground)] focus:outline-none"
           />
           <button
             id="btn-refresh-rate"
             type="button"
-            class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] hover:border-[var(--primary)] transition cursor-pointer"
+            class="inline-flex items-center justify-center rounded-full w-6 h-6 sm:w-auto sm:h-auto sm:px-2 sm:py-0.5 text-[11px] font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] hover:border-[var(--primary)] transition cursor-pointer"
             title="Ambil kurs terbaru dari internet"
           >
             <svg id="refresh-icon" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -195,9 +190,9 @@
               <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
               <path d="M16 16h5v5" />
             </svg>
-            <span>Update</span>
+            <span class="hidden sm:inline sm:ml-1">Update</span>
           </button>
-          <span id="rate-status" class="text-[11px] px-2 py-0.5 rounded-full bg-[var(--card)] text-[var(--muted-foreground)] font-medium">
+          <span id="rate-status" class="hidden sm:inline text-[10.5px] px-1.5 py-0.5 rounded-full bg-[var(--card)] text-[var(--muted-foreground)] font-medium">
             Manual
           </span>
         </div>
@@ -205,7 +200,7 @@
         <button
           id="theme-toggle"
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-full bg-[var(--card)] border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--muted-foreground)] transition cursor-pointer"
+          class="inline-flex items-center justify-center gap-1 rounded-full bg-[var(--card)] border border-[var(--border)] w-8 h-8 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--muted-foreground)] transition cursor-pointer"
           title="Ganti tema Terang / Gelap"
         >
           <span id="theme-icon" aria-hidden="true">🌙</span>
@@ -325,56 +320,56 @@
       </div>
 
       <!-- 2-Column Split: Petty Cash & Investment -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
         <!-- Petty Cash -->
-        <div class="m-card p-5 flex flex-col justify-between">
+        <div class="m-card p-3.5 sm:p-5 flex flex-col justify-between min-w-0">
           <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] truncate">
                 Petty Cash
               </span>
-              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[var(--muted-foreground)]">
+              <span class="hidden sm:inline text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[var(--muted-foreground)] shrink-0">
                 Likuid
               </span>
             </div>
-            <div id="petty-total-display" class="text-xl sm:text-2xl font-bold font-mono tabular-nums tracking-tight mt-2 text-[var(--foreground)] truncate">
+            <div id="petty-total-display" class="text-[15px] sm:text-2xl font-bold font-mono tabular-nums tracking-tight mt-1.5 sm:mt-2 text-[var(--foreground)] truncate">
               Rp 0
             </div>
           </div>
-          <div class="mt-4 pt-3 border-t border-[var(--card-border)] space-y-2 text-[13px]">
-            <div class="flex justify-between items-center gap-2">
-              <span class="text-[var(--muted-foreground)]">Masuk hari ini</span>
-              <span id="today-income-display" class="font-mono font-semibold tabular-nums text-[var(--success)]">+Rp 0</span>
+          <div class="mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-[var(--card-border)] space-y-1.5 sm:space-y-2 text-[11px] sm:text-[13px]">
+            <div class="flex justify-between items-center gap-1">
+              <span class="text-[var(--muted-foreground)] truncate">Masuk</span>
+              <span id="today-income-display" class="font-mono font-semibold tabular-nums text-[var(--success)] whitespace-nowrap">+Rp 0</span>
             </div>
-            <div class="flex justify-between items-center gap-2">
-              <span class="text-[var(--muted-foreground)]">Keluar hari ini</span>
-              <span id="today-expense-display" class="font-mono font-semibold tabular-nums text-[var(--error)]">-Rp 0</span>
+            <div class="flex justify-between items-center gap-1">
+              <span class="text-[var(--muted-foreground)] truncate">Keluar</span>
+              <span id="today-expense-display" class="font-mono font-semibold tabular-nums text-[var(--error)] whitespace-nowrap">-Rp 0</span>
             </div>
           </div>
         </div>
 
         <!-- Investment -->
-        <div class="m-card p-5 flex flex-col justify-between">
+        <div class="m-card p-3.5 sm:p-5 flex flex-col justify-between min-w-0">
           <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] truncate">
                 Investment
               </span>
-              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[var(--muted-foreground)]">
+              <span class="hidden sm:inline text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[var(--muted-foreground)] shrink-0">
                 Portofolio
               </span>
             </div>
-            <div id="inv-total-display" class="text-xl sm:text-2xl font-bold font-mono tabular-nums tracking-tight mt-2 text-[var(--foreground)] truncate">
+            <div id="inv-total-display" class="text-[15px] sm:text-2xl font-bold font-mono tabular-nums tracking-tight mt-1.5 sm:mt-2 text-[var(--foreground)] truncate">
               Rp 0
             </div>
           </div>
-          <div class="mt-4 pt-3 border-t border-[var(--card-border)] space-y-2 text-[13px]">
-            <div class="flex justify-between items-center gap-2">
-              <span class="text-[var(--muted-foreground)]">P/L Hari Ini</span>
-              <span id="inv-daily-pl-badge" class="font-mono font-semibold tabular-nums text-[var(--muted-foreground)]">-</span>
+          <div class="mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-[var(--card-border)] space-y-1.5 sm:space-y-2 text-[11px] sm:text-[13px]">
+            <div class="flex justify-between items-center gap-1">
+              <span class="text-[var(--muted-foreground)] truncate">P/L</span>
+              <span id="inv-daily-pl-badge" class="font-mono font-semibold tabular-nums text-[var(--muted-foreground)] whitespace-nowrap">-</span>
             </div>
-            <div class="flex justify-between items-center gap-2">
-              <span class="text-[var(--muted-foreground)]">Porsi USD</span>
+            <div class="flex justify-between items-center gap-1">
+              <span class="text-[var(--muted-foreground)] truncate">USD</span>
               <span id="subtotal-usd-display" class="font-mono font-semibold tabular-nums text-[var(--foreground)] truncate">$0.00</span>
             </div>
           </div>
