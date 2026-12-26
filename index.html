@@ -467,9 +467,9 @@
           <span id="petty-col-selected" class="hidden"></span>
           <span id="petty-col-third" class="hidden"></span>
 
-          <!-- Modern 2-Column Category Cards Grid -->
+          <!-- Modern 2-Column Bento Cards Grid (Opsi A) -->
           <div class="p-3 sm:p-5">
-            <div id="petty-summary-tbody" class="grid grid-cols-2 gap-2.5 sm:gap-3"></div>
+            <div id="petty-summary-tbody" class="space-y-4"></div>
           </div>
         </div>
       </div>
@@ -1792,89 +1792,128 @@
           ? Math.max(1, ...catList.map((c) => sumFor(c, selectedYM)))
           : 1;
 
-        pettySummaryTbody.innerHTML = catList.map((cat) => {
-          const curVal = sumFor(cat, selectedYM);
-          const prevVal = sumFor(cat, prevYM);
-          const isExpanded = expandedPettyCat === cat;
+        const catIconMeta = (name) => {
+          const k = String(name || '').toLowerCase();
+          if (k.includes('belanja') || k.includes('shop')) return { bg: 'bg-blue-500/10 text-blue-600', svg: '<path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>' };
+          if (k.includes('jalan') || k.includes('libur') || k.includes('travel')) return { bg: 'bg-amber-500/10 text-amber-600', svg: '<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/>' };
+          if (k.includes('transport') || k.includes('bensin') || k.includes('ojek')) return { bg: 'bg-cyan-500/10 text-cyan-600', svg: '<path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/>' };
+          if (k.includes('rumah') || k.includes('kebutuhan') || k.includes('tagihan')) return { bg: 'bg-emerald-500/10 text-emerald-600', svg: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"/>' };
+          if (k.includes('internet') || k.includes('wifi') || k.includes('pulsa')) return { bg: 'bg-violet-500/10 text-violet-600', svg: '<path d="M5 12.55a11 11 0 0114.08 0"/><path d="M1.42 9a16 16 0 0121.16 0"/><path d="M8.53 16.11a6 6 0 016.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>' };
+          if (k.includes('amal') || k.includes('donasi') || k.includes('sedekah') || k.includes('zakat')) return { bg: 'bg-rose-500/10 text-rose-500', svg: '<path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>' };
+          if (k.includes('gaji') || k.includes('salary') || k.includes('bonus')) return { bg: 'bg-emerald-500/10 text-emerald-600', svg: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>' };
+          if (k.includes('invest') || k.includes('dividen') || k.includes('profit')) return { bg: 'bg-blue-500/10 text-blue-600', svg: '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>' };
+          return { bg: 'bg-[var(--surface-subtle)] text-[var(--muted-foreground)]', svg: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>' };
+        };
 
-          let metaLeft = '';
-          let pillHtml = '';
-          let barHtml = '';
+        const renderHistoryPanel = (cat) => {
+          const itemsHtml = pastMonths
+            .map((ym) => {
+              const v = sumFor(cat, ym);
+              return `<div class="flex justify-between items-center py-1 text-xs"><span class="text-[var(--muted-foreground)]">${formatMonthLabel(ym)}</span><span class="font-mono tabular-nums text-[var(--foreground)]">${fmtIDR(v)}</span></div>`;
+            })
+            .join('');
+          return `
+            <div class="mt-3 pt-2.5 border-t border-[var(--card-border)]">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mb-1">Riwayat Bulanan</div>
+              <div class="space-y-0.5">
+                ${itemsHtml || '<span class="text-xs text-[var(--muted-foreground)]">Belum ada riwayat bulan lain.</span>'}
+              </div>
+            </div>
+          `;
+        };
 
-          if (isExp) {
+        if (isExp) {
+          const budgetedCats = catList.filter((cat) => Math.max(0, Number(state.budgets[cat]) || 0) > 0);
+          const unbudgetedCats = catList.filter((cat) => Math.max(0, Number(state.budgets[cat]) || 0) <= 0);
+
+          const bentoCardsHtml = budgetedCats.map((cat) => {
+            const curVal = sumFor(cat, selectedYM);
             const limit = Math.max(0, Number(state.budgets[cat]) || 0);
-            if (limit > 0) {
-              const rem = limit - curVal;
-              const pct = Math.min(100, Math.round((curVal / limit) * 100));
-              const isOver = rem < 0;
-              const isWarn = !isOver && pct >= 80;
-              const barColor = isOver ? '#ef4444' : (isWarn ? '#f59e0b' : '#1d63ed');
-              const pillCls = isOver
-                ? 'bg-[var(--error)]/10 text-[var(--error)]'
-                : (isWarn ? 'bg-amber-500/10 text-amber-600' : 'bg-[var(--success)]/10 text-[var(--success)]');
+            const rem = limit - curVal;
+            const pct = Math.min(100, Math.round((curVal / limit) * 100));
+            const isOver = rem < 0;
+            const isWarn = !isOver && pct >= 80;
+            const barColor = isOver ? '#ef4444' : (isWarn ? '#f59e0b' : '#1d63ed');
+            const heroCls = isOver ? 'text-[var(--error)]' : 'text-[var(--foreground)]';
+            const isExpanded = expandedPettyCat === cat;
+            const icon = catIconMeta(cat);
 
-              metaLeft = `<span class="font-semibold text-[var(--foreground)]">${fmtIDR(curVal)}</span> <span class="text-[var(--muted-foreground)]">/ ${fmtShortIDR(limit)}</span>`;
-              pillHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold font-mono tabular-nums whitespace-nowrap ${pillCls}">${isOver ? 'Over ' + fmtShortIDR(Math.abs(rem)) : 'Sisa ' + fmtShortIDR(rem)}</span>`;
-              barHtml = `
+            return `
+              <div class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--border)] hover:shadow-sm transition p-3.5 sm:p-4 cursor-pointer min-w-0 flex flex-col justify-between" data-petty-cat="${escapeHtml(cat)}">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 ${icon.bg}">
+                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon.svg}</svg>
+                  </span>
+                  <span class="text-xs sm:text-sm font-semibold text-[var(--foreground)] truncate">${escapeHtml(cat)}</span>
+                </div>
+                <div class="mt-3">
+                  <div class="text-lg sm:text-xl font-bold tracking-tight leading-none ${heroCls}">${isOver ? '-' : ''}${fmtShortIDR(Math.abs(rem))}</div>
+                  <div class="mt-1 text-[11px] text-[var(--muted-foreground)] truncate">${isOver ? 'Over budget' : 'dari ' + fmtShortIDR(limit)}</div>
+                </div>
                 <div class="mt-3 w-full h-1.5 rounded-full bg-[var(--border)]/70 overflow-hidden">
                   <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%;background:${barColor};"></div>
                 </div>
-              `;
-            } else {
-              const valCls = curVal > 0 ? 'font-semibold text-[var(--error)]' : 'text-[var(--muted-foreground)]';
-              metaLeft = `<span class="${valCls}">${fmtIDR(curVal)}</span>`;
-              pillHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-subtle)] text-[var(--muted-foreground)] whitespace-nowrap">Tanpa budget</span>`;
-            }
-          } else {
-            const diff = curVal - prevVal;
-            const pct = curVal > 0 ? Math.max(4, Math.min(100, Math.round((curVal / maxIncCat) * 100))) : 0;
-            const valCls = curVal > 0 ? 'font-semibold text-[var(--success)]' : 'text-[var(--muted-foreground)]';
-            const pillCls = diff > 0
-              ? 'bg-[var(--success)]/10 text-[var(--success)]'
-              : (diff < 0 ? 'bg-[var(--error)]/10 text-[var(--error)]' : 'bg-[var(--surface-subtle)] text-[var(--muted-foreground)]');
-
-            metaLeft = `<span class="${valCls}">${curVal > 0 ? '+' : ''}${fmtIDR(curVal)}</span>`;
-            pillHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold font-mono tabular-nums whitespace-nowrap ${pillCls}">Lalu ${fmtShortIDR(prevVal)}</span>`;
-            barHtml = `
-              <div class="mt-3 w-full h-1.5 rounded-full bg-[var(--border)]/70 overflow-hidden">
-                <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%;background:#10b981;"></div>
+                ${isExpanded ? renderHistoryPanel(cat) : ''}
               </div>
             `;
-          }
+          }).join('');
 
-          let historyHtml = '';
-          if (isExpanded) {
-            const itemsHtml = pastMonths
-              .map((ym) => {
-                const v = sumFor(cat, ym);
-                return `<div class="flex justify-between items-center py-1 text-xs"><span class="text-[var(--muted-foreground)]">${formatMonthLabel(ym)}</span><span class="font-mono tabular-nums text-[var(--foreground)]">${fmtIDR(v)}</span></div>`;
-              })
-              .join('');
-            historyHtml = `
-              <div class="mt-3 pt-3 border-t border-[var(--card-border)]">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mb-1.5">Riwayat Bulanan</div>
-                <div class="space-y-0.5">
-                  ${itemsHtml || '<span class="text-xs text-[var(--muted-foreground)]">Belum ada riwayat bulan lain.</span>'}
-                </div>
-              </div>
+          const chipsHtml = unbudgetedCats.map((cat) => {
+            const curVal = sumFor(cat, selectedYM);
+            const isExpanded = expandedPettyCat === cat;
+            return `
+              <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ${isExpanded ? 'border-[var(--foreground)] bg-[var(--foreground)] text-[var(--card)]' : 'border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--border)]'} text-xs font-medium transition cursor-pointer" data-petty-cat="${escapeHtml(cat)}">
+                <span>${escapeHtml(cat)}</span>
+                <span class="opacity-50">&bull;</span>
+                <span class="font-semibold ${curVal > 0 && !isExpanded ? 'text-[var(--error)]' : 'opacity-70'}">${fmtShortIDR(curVal)}</span>
+              </button>
             `;
-          }
+          }).join('');
 
-          return `
-            <div class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--border)] hover:shadow-sm transition p-3 sm:p-4 cursor-pointer min-w-0" data-petty-cat="${escapeHtml(cat)}">
-              <div class="flex items-center justify-between gap-1.5">
-                <span class="text-xs sm:text-sm font-semibold text-[var(--foreground)] truncate">${escapeHtml(cat)}</span>
-                <span class="text-[var(--muted-foreground)] text-sm leading-none shrink-0 transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}">&rsaquo;</span>
+          const expandedUnbudgeted = unbudgetedCats.includes(expandedPettyCat)
+            ? `<div class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] px-4 py-3 mt-2">${renderHistoryPanel(expandedPettyCat).replace('mt-3 pt-2.5 border-t border-[var(--card-border)]', '')}</div>`
+            : '';
+
+          pettySummaryTbody.innerHTML = `
+            ${budgetedCats.length > 0 ? `<div class="grid grid-cols-2 gap-2.5 sm:gap-3">${bentoCardsHtml}</div>` : ''}
+            ${unbudgetedCats.length > 0 ? `
+              <div>
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mb-2">Tanpa Budget</p>
+                <div class="flex flex-wrap gap-2">${chipsHtml}</div>
+                ${expandedUnbudgeted}
               </div>
-              <div class="mt-1.5 sm:mt-2 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-1 sm:gap-2 text-[11px] sm:text-xs font-mono tabular-nums">
-                <div class="truncate">${metaLeft}</div>
-                <div class="shrink-0">${pillHtml}</div>
-              </div>
-              ${barHtml}
-              ${historyHtml}
-            </div>
+            ` : ''}
           `;
-        }).join('');
+        } else {
+          const incomeCardsHtml = catList.map((cat) => {
+            const curVal = sumFor(cat, selectedYM);
+            const prevVal = sumFor(cat, prevYM);
+            const pct = curVal > 0 ? Math.max(6, Math.min(100, Math.round((curVal / maxIncCat) * 100))) : 0;
+            const isExpanded = expandedPettyCat === cat;
+            const icon = catIconMeta(cat);
+
+            return `
+              <div class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--border)] hover:shadow-sm transition p-3.5 sm:p-4 cursor-pointer min-w-0 flex flex-col justify-between" data-petty-cat="${escapeHtml(cat)}">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 ${icon.bg}">
+                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon.svg}</svg>
+                  </span>
+                  <span class="text-xs sm:text-sm font-semibold text-[var(--foreground)] truncate">${escapeHtml(cat)}</span>
+                </div>
+                <div class="mt-3">
+                  <div class="text-lg sm:text-xl font-bold tracking-tight leading-none ${curVal > 0 ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${curVal > 0 ? '+' : ''}${fmtShortIDR(curVal)}</div>
+                  <div class="mt-1 text-[11px] text-[var(--muted-foreground)] truncate">Lalu ${fmtShortIDR(prevVal)}</div>
+                </div>
+                <div class="mt-3 w-full h-1.5 rounded-full bg-[var(--border)]/70 overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%;background:#10b981;"></div>
+                </div>
+                ${isExpanded ? renderHistoryPanel(cat) : ''}
+              </div>
+            `;
+          }).join('');
+
+          pettySummaryTbody.innerHTML = `<div class="grid grid-cols-2 gap-2.5 sm:gap-3">${incomeCardsHtml}</div>`;
+        }
 
         pettySummaryTbody.querySelectorAll('[data-petty-cat]').forEach((card) => {
           card.addEventListener('click', () => {
