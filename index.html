@@ -468,8 +468,8 @@
           <span id="petty-col-third" class="hidden"></span>
 
           <!-- Modern 2-Column Category Cards Grid -->
-          <div class="p-4 sm:p-5">
-            <div id="petty-summary-tbody" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div class="p-3 sm:p-5">
+            <div id="petty-summary-tbody" class="grid grid-cols-2 gap-2.5 sm:gap-3"></div>
           </div>
         </div>
       </div>
@@ -1861,14 +1861,14 @@
           }
 
           return `
-            <div class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--border)] hover:shadow-sm transition p-4 cursor-pointer" data-petty-cat="${escapeHtml(cat)}">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-semibold text-[var(--foreground)] truncate">${escapeHtml(cat)}</span>
-                <span class="text-[var(--muted-foreground)] text-sm leading-none transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}">&rsaquo;</span>
+            <div class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--border)] hover:shadow-sm transition p-3 sm:p-4 cursor-pointer min-w-0" data-petty-cat="${escapeHtml(cat)}">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-xs sm:text-sm font-semibold text-[var(--foreground)] truncate">${escapeHtml(cat)}</span>
+                <span class="text-[var(--muted-foreground)] text-sm leading-none shrink-0 transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}">&rsaquo;</span>
               </div>
-              <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
-                <div>${metaLeft}</div>
-                ${pillHtml}
+              <div class="mt-1.5 sm:mt-2 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-1 sm:gap-2 text-[11px] sm:text-xs font-mono tabular-nums">
+                <div class="truncate">${metaLeft}</div>
+                <div class="shrink-0">${pillHtml}</div>
               </div>
               ${barHtml}
               ${historyHtml}
