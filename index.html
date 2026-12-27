@@ -685,59 +685,84 @@
     </section>
 
     <!-- TAB 4: BUDGET BULANAN -->
-    <section id="panel-budget" class="hidden space-y-4">
-      <div class="m-card p-5 space-y-4">
-        <div class="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-bold text-[var(--foreground)]">Budget Bulanan Pengeluaran</h2>
-            <p id="budget-period-note" class="text-xs text-[var(--muted-foreground)] mt-0.5">
-              Jangka waktu 1 bulan kalender. Pemakaian &amp; sisa otomatis ter-reset setiap tanggal 1 bulan baru.
+    <section id="panel-budget" class="hidden space-y-3 sm:space-y-4">
+      <!-- Option 2 Style: Sisa Budget + Donut Progress Ring -->
+      <div class="m-card p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-4">
+          <div class="min-w-0 space-y-1">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Sisa Budget</div>
+            <div id="budget-total-remaining" class="text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight text-[var(--foreground)] truncate">Rp 0</div>
+            <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
+              <span>Dari <strong id="budget-total-limit" class="font-semibold text-[var(--foreground)]">Rp 0</strong></span>
+              <span>&bull;</span>
+              <span>Terpakai <strong id="budget-total-used" class="font-semibold text-[var(--error)]">Rp 0</strong></span>
+            </div>
+            <p id="budget-period-note" class="text-[11px] text-[var(--muted-foreground)] pt-0.5">
+              Otomatis ter-reset setiap tanggal 1.
             </p>
           </div>
-          <button
-            id="btn-reset-budgets"
-            type="button"
-            class="px-3 py-1.5 rounded-xl text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--error)] hover:border-[var(--error)] transition cursor-pointer"
-          >
-            Reset ke 0
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[var(--card-border)]">
-          <div class="rounded-xl bg-[var(--surface-subtle)]/70 border border-[var(--border)] p-3.5">
-            <div class="text-[11px] font-medium uppercase tracking-wider text-[var(--muted-foreground)]">Total Budget</div>
-            <div id="budget-total-limit" class="text-base font-bold font-mono tabular-nums text-[var(--foreground)] mt-1 truncate">Rp 0</div>
-          </div>
-          <div class="rounded-xl bg-[var(--surface-subtle)]/70 border border-[var(--border)] p-3.5">
-            <div class="text-[11px] font-medium uppercase tracking-wider text-[var(--muted-foreground)]">Terpakai</div>
-            <div id="budget-total-used" class="text-base font-bold font-mono tabular-nums text-[var(--error)] mt-1 truncate">Rp 0</div>
-          </div>
-          <div class="rounded-xl bg-[var(--surface-subtle)]/70 border border-[var(--border)] p-3.5">
-            <div class="text-[11px] font-medium uppercase tracking-wider text-[var(--muted-foreground)]">Sisa Budget</div>
-            <div id="budget-total-remaining" class="text-base font-bold font-mono tabular-nums text-[var(--muted-foreground)] mt-1 truncate">Rp 0</div>
+          <!-- SVG Donut Ring -->
+          <div class="relative w-20 h-20 sm:w-22 sm:h-22 shrink-0 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
+              <circle cx="40" cy="40" r="32" fill="none" stroke="var(--surface-subtle)" stroke-width="7"></circle>
+              <circle id="budget-donut-arc" cx="40" cy="40" r="32" fill="none" stroke="var(--primary)" stroke-width="7" stroke-linecap="round" stroke-dasharray="201.06" stroke-dashoffset="201.06" class="transition-all duration-300"></circle>
+            </svg>
+            <span id="budget-total-pct" class="absolute text-sm sm:text-base font-bold font-mono tabular-nums text-[var(--foreground)]">0%</span>
           </div>
         </div>
-
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] font-mono tabular-nums">
-            <span class="font-sans">Progres Bulan Berjalan</span>
-            <span id="budget-total-pct" class="font-semibold text-[var(--foreground)]">0%</span>
-          </div>
-          <div class="w-full h-2 rounded-full bg-[var(--surface-subtle)] overflow-hidden">
-            <div id="budget-total-bar" class="h-full rounded-full bg-[var(--primary)] transition-all duration-200" style="width: 0%"></div>
-          </div>
+        <div class="hidden">
+          <div id="budget-total-bar" style="width: 0%"></div>
         </div>
       </div>
 
+      <!-- Option 1 Style: Compact Single-Row Budget per Kategori + Kelola Kategori -->
       <div class="m-card overflow-hidden">
-        <div class="px-5 py-3 border-b border-[var(--border)] bg-[var(--surface-subtle)]/50 flex flex-wrap items-center justify-between gap-2">
+        <div class="px-4 sm:px-5 py-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-            Atur Budget per Kategori
+            Budget per Kategori
           </span>
-          <span class="text-xs text-[var(--muted-foreground)]">
-            Tersimpan otomatis saat diubah
-          </span>
+          <div class="flex items-center gap-1.5">
+            <button
+              id="btn-toggle-manage-cats"
+              type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 transition cursor-pointer"
+            >
+              <span>Atur Kategori</span>
+            </button>
+            <button
+              id="btn-reset-budgets"
+              type="button"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--error)] hover:border-[var(--error)] transition cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
         </div>
+
+        <!-- Collapsible Manage Categories Panel -->
+        <div id="manage-cats-panel" class="hidden px-4 sm:px-5 py-3.5 border-b border-[var(--border)] bg-[var(--surface-subtle)]/50 space-y-3">
+          <form id="add-cat-form" class="flex items-center gap-2">
+            <input
+              id="new-cat-name"
+              type="text"
+              maxlength="32"
+              placeholder="Nama kategori baru (mis: Kesehatan)..."
+              class="m-input flex-1 min-w-0 px-3 py-1.5 text-xs"
+              required
+            />
+            <button
+              type="submit"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer shrink-0"
+            >
+              + Tambah
+            </button>
+          </form>
+          <div id="manage-cats-list" class="flex flex-wrap gap-1.5"></div>
+          <p class="text-[11px] text-[var(--muted-foreground)]">
+            Kategori baru otomatis muncul di form <strong>Catat Transaksi</strong>. Menghapus kategori tidak menghapus riwayat transaksi lama.
+          </p>
+        </div>
+
         <div id="budget-categories-list" class="divide-y divide-[var(--card-border)]"></div>
       </div>
     </section>
@@ -937,7 +962,7 @@
         return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
       }
 
-      const EXPENSE_CATS = [
+      const DEFAULT_EXPENSE_CATS = [
         'Amal',
         'Istri',
         'Anak',
@@ -948,6 +973,21 @@
         'Belanja',
         'Internet'
       ];
+      const EXPENSE_CATS_KEY = 'monelta_expense_cats';
+      let EXPENSE_CATS = (() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(EXPENSE_CATS_KEY) || 'null');
+          if (Array.isArray(saved) && saved.length > 0) {
+            return saved.map((x) => String(x || '').trim()).filter(Boolean);
+          }
+        } catch (e) {}
+        return [...DEFAULT_EXPENSE_CATS];
+      })();
+      function saveExpenseCats() {
+        try {
+          localStorage.setItem(EXPENSE_CATS_KEY, JSON.stringify(EXPENSE_CATS));
+        } catch (e) {}
+      }
 
       const INCOME_CATS = [
         'Gaji Pokok',
@@ -2094,29 +2134,73 @@
           return (Number(state.budgets[c]) || 0) > 0 ? s + getExpenseSumForMonth(c, currentYM, rate) : s;
         }, 0);
         const totalRem = totalLimit - totalUsedBudgeted;
+        const donutArcEl = document.getElementById('budget-donut-arc');
+        const DONUT_CIRC = 201.06;
 
         budgetTotalLimitEl.textContent = fmtIDR(totalLimit);
         budgetTotalUsedEl.textContent = fmtIDR(totalUsed);
         if (totalLimit > 0) {
           budgetTotalRemainingEl.textContent = fmtIDR(totalRem);
           budgetTotalRemainingEl.className = totalRem > 0
-            ? 'text-base font-bold font-mono tabular-nums text-[var(--success)] mt-1 truncate'
+            ? 'text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight text-[var(--success)] truncate'
             : (totalRem < 0
-              ? 'text-base font-bold font-mono tabular-nums text-[var(--error)] mt-1 truncate'
-              : 'text-base font-bold font-mono tabular-nums text-[var(--muted-foreground)] mt-1 truncate');
+              ? 'text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight text-[var(--error)] truncate'
+              : 'text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight text-[var(--muted-foreground)] truncate');
           const pctRaw = Math.round((totalUsedBudgeted / totalLimit) * 100);
           budgetTotalPctEl.textContent = `${pctRaw}%`;
-          budgetTotalBarEl.style.width = `${Math.min(100, pctRaw)}%`;
-          budgetTotalBarEl.className = totalUsedBudgeted > totalLimit
-            ? 'h-full rounded-full bg-[var(--error)] transition-all duration-200'
-            : 'h-full rounded-full bg-[var(--primary)] transition-all duration-200';
+          if (donutArcEl) {
+            const clamped = Math.max(0, Math.min(100, pctRaw));
+            donutArcEl.style.strokeDashoffset = `${DONUT_CIRC * (1 - clamped / 100)}`;
+            donutArcEl.style.stroke = totalUsedBudgeted > totalLimit ? 'var(--error)' : 'var(--primary)';
+          }
+          if (budgetTotalBarEl) {
+            budgetTotalBarEl.style.width = `${Math.min(100, pctRaw)}%`;
+          }
         } else {
-          budgetTotalRemainingEl.textContent = '—';
-          budgetTotalRemainingEl.className = 'text-base font-bold font-mono tabular-nums text-[var(--muted-foreground)] mt-1 truncate';
+          budgetTotalRemainingEl.textContent = 'Rp 0';
+          budgetTotalRemainingEl.className = 'text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight text-[var(--muted-foreground)] truncate';
           budgetTotalPctEl.textContent = '0%';
-          budgetTotalBarEl.style.width = '0%';
-          budgetTotalBarEl.className = 'h-full rounded-full bg-[var(--primary)] transition-all duration-200';
+          if (donutArcEl) {
+            donutArcEl.style.strokeDashoffset = `${DONUT_CIRC}`;
+            donutArcEl.style.stroke = 'var(--primary)';
+          }
+          if (budgetTotalBarEl) {
+            budgetTotalBarEl.style.width = '0%';
+          }
         }
+      }
+
+      function renderManageCatsList() {
+        const manageListEl = document.getElementById('manage-cats-list');
+        if (!manageListEl) return;
+        manageListEl.innerHTML = EXPENSE_CATS.map((cat) => `
+          <span class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full text-[11px] font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+            <span>${escapeHtml(cat)}</span>
+            <button
+              type="button"
+              data-delete-cat="${escapeHtml(cat)}"
+              aria-label="Hapus kategori ${escapeHtml(cat)}"
+              class="w-4 h-4 rounded-full inline-flex items-center justify-center text-[var(--muted-foreground)] hover:bg-[var(--error)]/10 hover:text-[var(--error)] transition cursor-pointer"
+              title="Hapus kategori"
+            >&times;</button>
+          </span>
+        `).join('');
+
+        manageListEl.querySelectorAll('[data-delete-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-delete-cat');
+            if (EXPENSE_CATS.length <= 1) {
+              showToast('Minimal harus ada 1 kategori pengeluaran.', 'error');
+              return;
+            }
+            EXPENSE_CATS = EXPENSE_CATS.filter((c) => c !== target);
+            saveExpenseCats();
+            renderManageCatsList();
+            renderBudgetTab();
+            syncTransactionModeUI();
+            showToast(`Kategori "${target}" dihapus.`);
+          });
+        });
       }
 
       function renderBudgetTab() {
@@ -2124,7 +2208,8 @@
         const currentYM = getTodayISO().slice(0, 7);
         const cats = getBudgetCategories();
 
-        budgetPeriodNote.textContent = `Periode ${formatMonthLabel(currentYM)} (1 bulan kalender) — pemakaian & sisa otomatis ter-reset setiap tanggal 1 bulan baru.`;
+        budgetPeriodNote.textContent = `Periode ${formatMonthLabel(currentYM)} — reset otomatis tiap tgl 1.`;
+        renderManageCatsList();
 
         budgetCategoriesList.innerHTML = cats.map((cat) => {
           const limit = Math.max(0, Number(state.budgets[cat]) || 0);
@@ -2140,35 +2225,37 @@
             const remCls = rem < 0
               ? 'text-[var(--error)]'
               : (rem === 0 ? 'text-[var(--muted-foreground)]' : 'text-[var(--success)]');
-            statusHtml = `Terpakai ${fmtIDR(used)} &bull; <span class="font-semibold ${remCls}">${remText}</span>`;
+            statusHtml = `<span class="font-semibold ${remCls}">${remText}</span> &bull; Pakai ${fmtShortIDR(used)}`;
           } else if (used > 0) {
-            statusHtml = `Terpakai ${fmtIDR(used)} &bull; Belum ada budget`;
+            statusHtml = `Terpakai ${fmtIDR(used)} &bull; Tanpa limit`;
           }
 
           return `
-            <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--surface-hover)] transition">
-              <div class="min-w-0 flex-1 space-y-1.5">
-                <div class="text-sm font-semibold text-[var(--foreground)] truncate">${escapeHtml(cat)}</div>
-                <div class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]" data-budget-status="${escapeHtml(cat)}">
-                  ${statusHtml}
+            <div class="px-4 sm:px-5 py-3 space-y-2 hover:bg-[var(--surface-hover)] transition">
+              <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs sm:text-sm font-semibold text-[var(--foreground)] truncate">${escapeHtml(cat)}</div>
+                  <div class="text-[11px] font-mono tabular-nums text-[var(--muted-foreground)] truncate mt-0.5" data-budget-status="${escapeHtml(cat)}">
+                    ${statusHtml}
+                  </div>
                 </div>
-                <div class="w-full max-w-sm h-1.5 rounded-full bg-[var(--surface-subtle)] overflow-hidden">
-                  <div data-budget-bar="${escapeHtml(cat)}" class="${barCls}" style="width: ${pct}%"></div>
+
+                <div class="relative flex items-center shrink-0">
+                  <span class="absolute left-2.5 text-[11px] font-mono text-[var(--muted-foreground)] pointer-events-none">Rp</span>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    value="${formatNumberID(limit, false)}"
+                    placeholder="0"
+                    data-budget-input="${escapeHtml(cat)}"
+                    aria-label="Budget ${escapeHtml(cat)}"
+                    class="m-input w-28 sm:w-36 pl-7 pr-2.5 py-1.5 text-right text-xs font-mono font-medium tabular-nums"
+                  />
                 </div>
               </div>
-
-              <div class="relative flex items-center sm:justify-end shrink-0">
-                <span class="absolute left-3 text-xs font-mono text-[var(--muted-foreground)] pointer-events-none">Rp</span>
-                <input
-                  type="text"
-                  inputmode="numeric"
-                  autocomplete="off"
-                  value="${formatNumberID(limit, false)}"
-                  placeholder="0"
-                  data-budget-input="${escapeHtml(cat)}"
-                  aria-label="Budget ${escapeHtml(cat)}"
-                  class="m-input w-40 sm:w-44 pl-9 pr-3 py-2 text-right text-xs sm:text-[13px] font-mono font-medium tabular-nums"
-                />
+              <div class="w-full h-1 rounded-full bg-[var(--surface-subtle)] overflow-hidden">
+                <div data-budget-bar="${escapeHtml(cat)}" class="${barCls}" style="width: ${pct}%"></div>
               </div>
             </div>
           `;
@@ -2187,6 +2274,42 @@
         });
 
         if (cats.length > 0) updateBudgetSummaryAndRow(cats[0], rate, currentYM);
+      }
+
+      const btnToggleManageCats = document.getElementById('btn-toggle-manage-cats');
+      const manageCatsPanel = document.getElementById('manage-cats-panel');
+      const addCatForm = document.getElementById('add-cat-form');
+      const newCatNameInput = document.getElementById('new-cat-name');
+
+      if (btnToggleManageCats && manageCatsPanel) {
+        btnToggleManageCats.addEventListener('click', () => {
+          manageCatsPanel.classList.toggle('hidden');
+          if (!manageCatsPanel.classList.contains('hidden')) {
+            renderManageCatsList();
+            if (newCatNameInput) newCatNameInput.focus();
+          }
+        });
+      }
+      if (addCatForm && newCatNameInput) {
+        addCatForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = String(newCatNameInput.value || '').trim();
+          if (!name) return;
+          if (EXPENSE_CATS.some((c) => c.toLowerCase() === name.toLowerCase())) {
+            showToast(`Kategori "${name}" sudah ada.`, 'error');
+            return;
+          }
+          EXPENSE_CATS.push(name);
+          ensureBudgetsObject(state);
+          if (state.budgets[name] === undefined) state.budgets[name] = 0;
+          saveExpenseCats();
+          saveState();
+          newCatNameInput.value = '';
+          renderManageCatsList();
+          renderBudgetTab();
+          syncTransactionModeUI();
+          showToast(`Kategori "${name}" berhasil ditambahkan.`);
+        });
       }
 
       btnResetBudgets.addEventListener('click', () => {
