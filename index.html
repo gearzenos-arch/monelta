@@ -2223,9 +2223,9 @@
             const remCls = rem < 0
               ? 'text-[var(--error)]'
               : (rem === 0 ? 'text-[var(--muted-foreground)]' : 'text-[var(--success)]');
-            statusHtml = `<span class="font-semibold ${remCls}">${remText}</span> &bull; Pakai ${fmtShortIDR(used)}`;
+            statusHtml = `<span class="font-semibold ${remCls}">${remText}</span>`;
           } else if (used > 0) {
-            statusHtml = `Terpakai ${fmtIDR(used)} &bull; Tanpa limit`;
+            statusHtml = `Tanpa limit`;
           }
 
           return `
@@ -2937,54 +2937,31 @@
         renderSummary();
       });
 
-      // Render Responsive SVG Trend Chart (no horizontal scrollbar on mobile)
+      // Render Modern SVG Trend Chart (with soft area fill & rounded nodes)
       function renderTrendChart() {
         const data = [...state.history].sort((a, b) => a.date.localeCompare(b.date));
-        const highEl = document.getElementById('chart-stat-high');
-        const lowEl = document.getElementById('chart-stat-low');
-        const diffEl = document.getElementById('chart-stat-diff');
-
         if (data.length === 0) {
-          trendChartContainer.innerHTML = `<div class="py-10 text-center text-xs text-[var(--muted-foreground)]">Belum ada data riwayat harian. Simpan snapshot pertama Anda di tab Update Saldo.</div>`;
-          if (highEl) highEl.textContent = '-';
-          if (lowEl) lowEl.textContent = '-';
-          if (diffEl) { diffEl.textContent = '-'; diffEl.className = 'text-xs sm:text-sm font-bold font-mono tabular-nums text-[var(--muted-foreground)] mt-0.5 truncate'; }
+          trendChartContainer.innerHTML = `<div class="py-12 text-center text-xs text-[var(--muted-foreground)]">Belum ada data riwayat harian. Simpan snapshot pertama Anda di tab Update Saldo.</div>`;
           return;
         }
 
-        const rawValues = data.map((d) => d.totalIdr);
-        const rawMin = Math.min(...rawValues);
-        const rawMax = Math.max(...rawValues);
-        const rawDiff = rawValues[rawValues.length - 1] - rawValues[0];
-        if (highEl) highEl.textContent = fmtShortIDR(rawMax).replace(/^Rp\s*/, '');
-        if (lowEl) lowEl.textContent = fmtShortIDR(rawMin).replace(/^Rp\s*/, '');
-        if (diffEl) {
-          const sign = rawDiff > 0 ? '+' : '';
-          const arrow = rawDiff > 0 ? '↑ ' : (rawDiff < 0 ? '↓ ' : '');
-          diffEl.textContent = data.length > 1 ? `${arrow}${sign}${fmtShortIDR(rawDiff).replace(/^Rp\s*/, '')}` : '0';
-          diffEl.className = rawDiff > 0
-            ? 'text-xs sm:text-sm font-bold font-mono tabular-nums text-[var(--success)] mt-0.5 truncate'
-            : (rawDiff < 0
-              ? 'text-xs sm:text-sm font-bold font-mono tabular-nums text-[var(--error)] mt-0.5 truncate'
-              : 'text-xs sm:text-sm font-bold font-mono tabular-nums text-[var(--muted-foreground)] mt-0.5 truncate');
-        }
-
-        const width = 360;
-        const height = 165;
-        const padL = 12;
-        const padR = 12;
-        const padT = 16;
-        const padB = 26;
+        const width = 680;
+        const height = 230;
+        const padL = 78;
+        const padR = 24;
+        const padT = 20;
+        const padB = 34;
         const plotW = width - padL - padR;
         const plotH = height - padT - padB;
 
-        let minVal = rawMin;
-        let maxVal = rawMax;
+        const values = data.map((d) => d.totalIdr);
+        let minVal = Math.min(...values);
+        let maxVal = Math.max(...values);
         if (minVal === maxVal) {
           minVal = minVal * 0.95;
           maxVal = maxVal * 1.05 || 1000000;
         } else {
-          const margin = (maxVal - minVal) * 0.18;
+          const margin = (maxVal - minVal) * 0.15;
           minVal = Math.max(0, minVal - margin);
           maxVal = maxVal + margin;
         }
@@ -3001,16 +2978,18 @@
         const ticks = [minVal, (minVal + maxVal) / 2, maxVal];
         const gridSvg = ticks.map((t) => {
           const y = yPos(t).toFixed(1);
-          return `<line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3" />`;
+          return `
+            <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3" />
+            <text x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end" font-size="11.5" fill="var(--muted-foreground)" class="font-mono">${fmtShortIDR(t)}</text>
+          `;
         }).join('');
 
-        const labelIndices = data.length <= 3
+        const labelIndices = data.length <= 4
           ? data.map((_, i) => i)
           : [0, Math.floor((data.length - 1) / 2), data.length - 1];
-        const xLabelsSvg = labelIndices.map((idx, pos) => {
+        const xLabelsSvg = labelIndices.map((idx) => {
           const x = xPos(idx).toFixed(1);
-          const anchor = pos === 0 && labelIndices.length > 1 ? 'start' : (pos === labelIndices.length - 1 && labelIndices.length > 1 ? 'end' : 'middle');
-          return `<text x="${x}" y="${height - 6}" text-anchor="${anchor}" font-size="10.5" fill="var(--muted-foreground)" class="font-mono">${data[idx].date.slice(5)}</text>`;
+          return `<text x="${x}" y="${height - 8}" text-anchor="middle" font-size="11.5" fill="var(--muted-foreground)" class="font-mono">${data[idx].date.slice(5)}</text>`;
         }).join('');
 
         const dotsSvg = data.map((d, i) => {
@@ -3020,10 +2999,10 @@
             <circle
               cx="${cx}"
               cy="${cy}"
-              r="4"
+              r="4.5"
               fill="var(--card)"
               stroke="var(--chart-1)"
-              stroke-width="2.2"
+              stroke-width="2.5"
               class="cursor-pointer"
               data-chart-idx="${i}"
             />
@@ -3031,85 +3010,66 @@
         }).join('');
 
         trendChartContainer.innerHTML = `
-          <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto select-none">
+          <svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[480px] h-auto select-none">
             <defs>
               <linearGradient id="moneltaAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="var(--chart-1)" stop-opacity="0.2" />
+                <stop offset="0%" stop-color="var(--chart-1)" stop-opacity="0.18" />
                 <stop offset="100%" stop-color="var(--chart-1)" stop-opacity="0.0" />
               </linearGradient>
             </defs>
             ${gridSvg}
             ${xLabelsSvg}
             ${areaPath ? `<path d="${areaPath}" fill="url(#moneltaAreaGrad)" />` : ''}
-            ${data.length > 1 ? `<path d="${linePath}" fill="none" stroke="var(--chart-1)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+            ${data.length > 1 ? `<path d="${linePath}" fill="none" stroke="var(--chart-1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />` : ''}
             ${dotsSvg}
           </svg>
         `;
 
         trendChartContainer.querySelectorAll('[data-chart-idx]').forEach((dot) => {
-          const showDetail = () => {
+          dot.addEventListener('mouseenter', () => {
             const idx = Number(dot.getAttribute('data-chart-idx'));
             const item = data[idx];
             if (item) {
               chartHoverInfo.textContent = `${item.date}: ${fmtIDR(item.totalIdr)} (Kurs ${fmtIDR(item.rate)})`;
             }
-          };
-          dot.addEventListener('mouseenter', showDetail);
-          dot.addEventListener('click', showDetail);
+          });
         });
       }
 
       function renderHistoryTable() {
         const data = [...state.history].sort((a, b) => b.date.localeCompare(a.date));
-        historyCount.textContent = `${data.length}`;
+        historyCount.textContent = `${data.length} catatan`;
 
         if (data.length === 0) {
-          historyTbody.innerHTML = `<div class="m-card py-8 text-center text-xs text-[var(--muted-foreground)]">Belum ada riwayat tersimpan.</div>`;
+          historyTbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-[var(--muted-foreground)]">Belum ada riwayat tersimpan.</td></tr>`;
           return;
         }
 
         historyTbody.innerHTML = data.map((row, idx) => {
           const prev = data[idx + 1];
-          const isFirst = idx === 0;
-          const isLast = idx === data.length - 1;
-          let badgeHtml = `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[var(--muted-foreground)]">Awal</span>`;
+          let deltaHtml = '<span class="text-[var(--muted-foreground)]">&mdash;</span>';
           if (prev && prev.totalIdr > 0) {
             const diff = row.totalIdr - prev.totalIdr;
             const pct = (diff / prev.totalIdr) * 100;
-            const sign = diff > 0 ? '+' : '';
-            const badgeCls = diff > 0
-              ? 'bg-[var(--success)]/10 text-[var(--success)]'
-              : (diff < 0 ? 'bg-[var(--error)]/10 text-[var(--error)]' : 'bg-[var(--surface-subtle)] text-[var(--muted-foreground)]');
-            badgeHtml = `<span class="text-[11px] font-semibold font-mono tabular-nums px-2 py-0.5 rounded-full ${badgeCls}">${sign}${pct.toFixed(2)}%</span>`;
+            const sign = diff >= 0 ? '+' : '';
+            const cls = diff >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]';
+            deltaHtml = `<span class="font-semibold ${cls}">${sign}${fmtShortIDR(diff)} (${sign}${pct.toFixed(1)}%)</span>`;
           }
-          const pettyShort = typeof row.pettyCashIdr === 'number' ? fmtShortIDR(row.pettyCashIdr).replace(/^Rp\s*/, '') : '-';
-          const invShort = typeof row.investmentIdr === 'number' ? fmtShortIDR(row.investmentIdr).replace(/^Rp\s*/, '') : '-';
+          const pettyVal = typeof row.pettyCashIdr === 'number' ? fmtIDR(row.pettyCashIdr) : '&mdash;';
+          const invVal = typeof row.investmentIdr === 'number' ? fmtIDR(row.investmentIdr) : '&mdash;';
 
           return `
-            <div class="relative flex items-stretch gap-3">
-              <!-- Timeline dot & connecting line -->
-              <div class="flex flex-col items-center w-4 shrink-0">
-                <div class="w-0.5 flex-1 ${isFirst ? 'bg-transparent' : 'bg-[var(--border)]'}"></div>
-                <span class="w-2.5 h-2.5 rounded-full shrink-0 my-0.5 ${isFirst ? 'bg-[var(--primary)] ring-4 ring-[var(--primary)]/15' : 'bg-[var(--muted-foreground)]/40'}"></span>
-                <div class="w-0.5 flex-1 ${isLast ? 'bg-transparent' : 'bg-[var(--border)]'}"></div>
-              </div>
-
-              <!-- Compact Snapshot Card -->
-              <div class="flex-1 min-w-0 m-card px-3.5 py-3 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-[11px] font-mono text-[var(--muted-foreground)]">${escapeHtml(row.date)}</div>
-                  <div class="text-sm font-bold font-mono tabular-nums text-[var(--foreground)] mt-0.5 truncate">${fmtIDR(row.totalIdr)}</div>
-                  <div class="text-[11px] font-mono text-[var(--muted-foreground)] mt-0.5 truncate">
-                    Cash ${pettyShort} &bull; Inv ${invShort}
-                  </div>
-                </div>
-
-                <div class="flex flex-col items-end justify-between gap-1.5 shrink-0">
-                  ${badgeHtml}
-                  <button type="button" data-del-history="${escapeHtml(row.date)}" class="text-[11px] font-medium text-[var(--muted-foreground)] hover:text-[var(--error)] transition cursor-pointer">Hapus</button>
-                </div>
-              </div>
-            </div>
+            <tr class="hover:bg-[var(--surface-hover)] transition">
+              <td class="py-3 px-5 font-mono whitespace-nowrap text-[var(--muted-foreground)]">${escapeHtml(row.date)}</td>
+              <td class="py-3 px-5 font-mono tabular-nums text-right font-semibold whitespace-nowrap">${fmtIDR(row.totalIdr)}</td>
+              <td class="py-3 px-5 font-mono tabular-nums text-right text-[var(--muted-foreground)] whitespace-nowrap">${pettyVal}</td>
+              <td class="py-3 px-5 font-mono tabular-nums text-right text-[var(--muted-foreground)] whitespace-nowrap">${invVal}</td>
+              <td class="py-3 px-5 font-mono tabular-nums text-right text-[var(--muted-foreground)] whitespace-nowrap">${fmtIDR(row.rate)}</td>
+              <td class="py-3 px-5 font-mono tabular-nums text-right whitespace-nowrap">${deltaHtml}</td>
+              <td class="py-3 px-5 text-right whitespace-nowrap">
+                <button type="button" data-del-history="${escapeHtml(row.date)}" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer">Hapus</button>
+              </td>
+            </tr>
           `;
         }).join('');
 
