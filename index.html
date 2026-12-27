@@ -130,7 +130,9 @@
     input[type="number"] {
       -moz-appearance: textfield;
     }
-    nav::-webkit-scrollbar {
+    nav::-webkit-scrollbar,
+    #tx-category-chips::-webkit-scrollbar {
+      display: none;
       height: 0px;
     }
     nav {
@@ -474,103 +476,107 @@
 
     <!-- TAB 2: TRANSAKSI TERPADU -->
     <section id="panel-transaksi" class="hidden space-y-4">
-      <form id="tx-form" class="m-card p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--card-border)]">
-          <div>
-            <h2 class="text-sm font-bold text-[var(--foreground)]">Catat Transaksi</h2>
-            <p id="tx-subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">
+      <form id="tx-form" class="m-card p-4 sm:p-5 space-y-3.5">
+        <!-- Compact Header: Title + Mode Selector -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="text-sm sm:text-base font-bold text-[var(--foreground)] leading-tight">Catat Transaksi</h2>
+            <p id="tx-subtitle" class="hidden sm:block text-[11px] text-[var(--muted-foreground)] mt-0.5 truncate">
               Pilih jenis transaksi di samping, kolom input akan menyesuaikan.
             </p>
           </div>
-          <div class="sm:w-64">
+          <div class="shrink-0">
             <label for="tx-type" class="sr-only">Jenis Transaksi</label>
             <select
               id="tx-type"
-              class="m-input w-full px-3 py-2 text-xs font-semibold cursor-pointer"
+              class="m-input px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer"
             >
-              <option value="expense">Pengeluaran (Potong Petty Cash)</option>
-              <option value="income">Penghasilan (Tambah Petty Cash)</option>
-              <option value="transfer">Transfer Antar Kantong</option>
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Penghasilan</option>
+              <option value="transfer">Transfer</option>
             </select>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          <div>
-            <label id="tx-acc-label" for="tx-account" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">
-              Sumber Dana (Petty Cash)
+        <!-- Hero Nominal Input -->
+        <div class="pt-1 pb-2.5 border-b border-[var(--card-border)]">
+          <label for="tx-amount" class="sr-only">Nominal</label>
+          <div class="flex items-baseline justify-center gap-1.5">
+            <span id="tx-prefix" class="text-lg sm:text-xl font-mono font-semibold text-[var(--muted-foreground)] pointer-events-none">Rp</span>
+            <input
+              id="tx-amount"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              required
+              placeholder="0"
+              class="w-full max-w-[240px] bg-transparent text-center text-3xl sm:text-4xl font-bold font-mono tabular-nums tracking-tight text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]/50 focus:outline-none"
+            />
+          </div>
+          <div id="tx-conv-preview" class="hidden text-center text-xs text-[var(--muted-foreground)] font-mono mt-1"></div>
+        </div>
+
+        <!-- 2-Column Compact Row: Sumber Dana & Tanggal -->
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+          <div class="min-w-0">
+            <label id="tx-acc-label" for="tx-account" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1 truncate">
+              Sumber Dana
             </label>
-            <select id="tx-account" required class="m-input w-full px-3 py-2 text-xs"></select>
+            <select id="tx-account" required class="m-input w-full px-2.5 sm:px-3 py-2 text-xs truncate"></select>
           </div>
 
-          <div id="tx-to-wrapper" class="hidden">
-            <label for="tx-to-account" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">
+          <div class="min-w-0">
+            <label for="tx-date" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">
+              Tanggal
+            </label>
+            <input id="tx-date" type="date" required class="m-input w-full px-2.5 sm:px-3 py-2 text-xs font-mono" />
+          </div>
+
+          <div id="tx-to-wrapper" class="hidden col-span-2">
+            <label for="tx-to-account" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">
               Ke Kantong Tujuan
             </label>
             <select id="tx-to-account" class="m-input w-full px-3 py-2 text-xs"></select>
           </div>
-
-          <div>
-            <label for="tx-amount" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">
-              Nominal
-            </label>
-            <div class="relative flex items-center">
-              <span id="tx-prefix" class="absolute left-3 text-xs font-mono text-[var(--muted-foreground)] pointer-events-none">Rp</span>
-              <input
-                id="tx-amount"
-                type="text"
-                inputmode="numeric"
-                autocomplete="off"
-                required
-                placeholder="0"
-                class="m-input w-full pl-9 pr-3 py-2 text-xs font-mono font-medium tabular-nums"
-              />
-            </div>
-            <div id="tx-conv-preview" class="hidden text-xs text-[var(--muted-foreground)] font-mono mt-1"></div>
-          </div>
-
-          <div id="tx-cat-wrapper" class="sm:col-span-2 lg:col-span-3">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <label id="tx-cat-label" for="tx-category" class="block text-xs font-medium text-[var(--muted-foreground)]">
-                Kategori Pengeluaran
-              </label>
-              <span id="tx-cat-budget-hint" class="text-[11px] font-mono font-medium text-[var(--muted-foreground)]"></span>
-            </div>
-            <select id="tx-category" class="sr-only" tabindex="-1" aria-hidden="true"></select>
-            <div id="tx-category-chips" class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Pilih kategori"></div>
-          </div>
-
-          <div>
-            <label for="tx-date" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">
-              Tanggal
-            </label>
-            <input id="tx-date" type="date" required class="m-input w-full px-3 py-2 text-xs font-mono" />
-          </div>
-
-          <div id="tx-note-wrapper" class="sm:col-span-2">
-            <label for="tx-note" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">
-              Catatan
-            </label>
-            <input
-              id="tx-note"
-              type="text"
-              placeholder="Contoh: Makan siang, bayar listrik..."
-              class="m-input w-full px-3 py-2 text-xs"
-            />
-          </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--card-border)]">
-          <div id="tx-balance-hint" class="text-xs text-[var(--muted-foreground)] font-mono">
-            Saldo tersedia: Rp 0
+        <!-- Horizontal Scroll Inline Chips -->
+        <div id="tx-cat-wrapper" class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label id="tx-cat-label" for="tx-category" class="block text-[11px] font-medium text-[var(--muted-foreground)]">
+              Kategori
+            </label>
+            <span id="tx-cat-budget-hint" class="text-[11px] font-mono font-medium text-[var(--muted-foreground)]"></span>
           </div>
+          <select id="tx-category" class="sr-only" tabindex="-1" aria-hidden="true"></select>
+          <div id="tx-category-chips" class="flex flex-nowrap sm:flex-wrap gap-1.5 overflow-x-auto pb-0.5 whitespace-nowrap" style="scrollbar-width: none; -ms-overflow-style: none;" role="radiogroup" aria-label="Pilih kategori"></div>
+        </div>
+
+        <!-- Note Input -->
+        <div id="tx-note-wrapper">
+          <label for="tx-note" class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">
+            Catatan
+          </label>
+          <input
+            id="tx-note"
+            type="text"
+            placeholder="Contoh: Makan siang, bayar listrik..."
+            class="m-input w-full px-3 py-2 text-xs"
+          />
+        </div>
+
+        <!-- Submit Button + Balance Hint -->
+        <div class="pt-1 space-y-2">
           <button
             id="tx-submit-btn"
             type="submit"
-            class="px-5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer"
+            class="w-full px-5 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer"
           >
             Simpan &amp; Potong Saldo
           </button>
+          <div id="tx-balance-hint" class="text-center text-[11px] text-[var(--muted-foreground)] font-mono">
+            Saldo tersedia: Rp 0
+          </div>
         </div>
       </form>
 
